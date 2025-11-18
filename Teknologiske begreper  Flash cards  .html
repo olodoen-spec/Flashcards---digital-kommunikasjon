@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fagbegreper Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: white;
+        }
+
+        .card-back {
+            background: #f8f9fa;
+            transform: rotateY(180deg);
+        }
+
+        .card-front h2 {
+            font-size: 2em;
+            color: #667eea;
+            text-align: center;
+        }
+
+        .card-back p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: #333;
+            text-align: center;
+        }
+
+        .hint {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-prev {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-prev:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-next {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #40c057;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-shuffle {
+            background: #ffd43b;
+            color: #333;
+        }
+
+        .btn-shuffle:hover {
+            background: #fcc419;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .progress {
+            text-align: center;
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .flashcard {
+                height: 350px;
+            }
+
+            .card-front h2 {
+                font-size: 1.5em;
+            }
+
+            .card-back p {
+                font-size: 1em;
+            }
+
+            button {
+                padding: 12px 15px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Fagbegreper Flashcards</h1>
+        
+        <div class="hint">💡 Klikk på kortet for å snu det</div>
+        
+        <div class="card-container">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                    <h2 id="term"></h2>
+                </div>
+                <div class="card-face card-back">
+                    <p id="definition"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-prev" onclick="previousCard()">← Forrige</button>
+            <button class="btn-shuffle" onclick="shuffleCards()">🔀 Bland</button>
+            <button class="btn-next" onclick="nextCard()">Neste →</button>
+        </div>
+
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <script>
+        const flashcards = [
+            { term: "Tele", definition: "Et gresk ord som betyr «langt». Brukes i ord som telekommunikasjon for å vise at noe skjer over lange avstander." },
+            { term: "Telekommunikasjon", definition: "Kommunikasjon over lange avstander, som telegraf, telefon, radio eller internett." },
+            { term: "Telegraf", definition: "Et tidlig apparat som sendte meldinger raskt ved hjelp av elektriske signaler." },
+            { term: "Morsekode", definition: "Et system av korte og lange signaler (prikker og streker) brukt til å sende meldinger." },
+            { term: "Elektriske signaler", definition: "Strømimpulser som brukes til å sende informasjon." },
+            { term: "Radiobølger", definition: "Usynlige energibølger som kan sende informasjon trådløst gjennom lufta." },
+            { term: "Televisjon (TV)", definition: "Teknologi som sender lyd og levende bilder ved hjelp av radiobølger." },
+            { term: "Mediemonopol", definition: "Når bare én aktør får lov til å sende radio- og tv-programmer." },
+            { term: "NRK", definition: "Norsk rikskringkasting, som hadde enerett på radio og tv før 1981." },
+            { term: "Piratradio", definition: "Ulovlige radiokanaler som sendte egne programmer uten tillatelse." },
+            { term: "Internett", definition: "Et globalt nettverk som gjør det mulig å dele informasjon raskt." },
+            { term: "Sosiale medier", definition: "Plattformer der folk kan dele innhold og kommunisere, som TikTok og Instagram." },
+            { term: "Informasjonsteknologi", definition: "Teknologi som brukes til å samle, lagre og dele informasjon." },
+            { term: "Identitetstyveri", definition: "Når noen misbruker informasjon om deg for å late som om de er deg." },
+            { term: "Kildekritikk", definition: "Å vurdere om informasjon er troverdig og hvem som står bak den." },
+            { term: "Fake news / falske nyheter", definition: "Informasjon som later som den er ekte, men som ikke er sann." },
+            { term: "Datasikkerhet", definition: "Tiltak for å beskytte informasjon mot misbruk eller tyveri." },
+            { term: "Hackere", definition: "Personer som bryter seg inn i datasystemer uten lov." }
+        ];
+
+        let currentIndex = 0;
+        const flashcardElement = document.getElementById('flashcard');
+        const termElement = document.getElementById('term');
+        const definitionElement = document.getElementById('definition');
+        const progressElement = document.getElementById('progress');
+
+        function showCard(index) {
+            termElement.textContent = flashcards[index].term;
+            definitionElement.textContent = flashcards[index].definition;
+            updateProgress();
+            
+            // Reset flip if card was flipped
+            flashcardElement.classList.remove('flipped');
+        }
+
+        function updateProgress() {
+            progressElement.textContent = `Kort ${currentIndex + 1} av ${flashcards.length}`;
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            showCard(currentIndex);
+        }
+
+        function previousCard() {
+            currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+            showCard(currentIndex);
+        }
+
+        function shuffleCards() {
+            for (let i = flashcards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+            }
+            currentIndex = 0;
+            showCard(currentIndex);
+        }
+
+        // Flip card on click
+        flashcardElement.addEventListener('click', function() {
+            this.classList.toggle('flipped');
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') previousCard();
+            if (e.key === ' ') flashcardElement.classList.toggle('flipped');
+        });
+
+        // Initialize
+        showCard(currentIndex);
+    </script>
+</body>
+</html>
